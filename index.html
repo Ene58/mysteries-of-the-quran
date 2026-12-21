@@ -67,9 +67,12 @@ body{background:var(--ink);color:var(--text);font-family:var(--f-text);-webkit-f
 .stage.done .ref{color:var(--gold)}
 .lines{position:relative;width:100%}
 .arabic{font-family:var(--f-ar);font-weight:400;word-spacing:.1em;direction:rtl;font-size:clamp(1.6rem,5.2vw,2.55rem);line-height:2.2;margin:0;position:relative;
-  background:linear-gradient(180deg,#dcc78f 0%,#bf9a55 48%,#7f6130 100%);background-size:100% 100%;
+  background:linear-gradient(105deg,transparent 43%,rgba(255,250,232,.95) 50%,transparent 57%),linear-gradient(180deg,#dcc78f 0%,#bf9a55 48%,#7f6130 100%);background-size:300% 100%,100% 100%;background-position:0% 0,0 0;background-repeat:no-repeat;
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--gold)}
 .arabic.reveal{animation:fadein .7s ease-out both}
+@media(prefers-reduced-motion:no-preference){.arabic.reveal{animation:fadein .7s ease-out both,shineA 3.4s ease-in-out .75s infinite}}
+@keyframes shineA{0%{background-position:0% 0,0 0}48%,100%{background-position:100% 0,0 0}}
+@keyframes shineE{0%{background-position:100% 0,0 0}30%,100%{background-position:0% 0,0 0}}
 .glow{position:absolute;left:0;right:0;top:0;margin:0;font-family:var(--f-ar);font-weight:400;word-spacing:.1em;direction:rtl;font-size:clamp(1.6rem,5.2vw,2.55rem);line-height:2.2;color:#fffaeb;opacity:0;pointer-events:none;user-select:none}
 .glow.g1{filter:blur(6px)}
 .glow.g2{filter:blur(19px)}
@@ -85,9 +88,9 @@ body{background:var(--ink);color:var(--text);font-family:var(--f-text);-webkit-f
 .english{font-style:italic;font-family:'Audiowide','Orbitron','Avenir Next',Arial,sans-serif;font-weight:400;letter-spacing:.02em;font-size:clamp(.95rem,2.9vw,1.2rem);line-height:1.75;color:var(--text);margin:0;max-width:34em;text-wrap:balance}
 .rule.reveal{animation:fadein .3s ease-out both}
 .english.reveal{animation:none}
-.english,.english .w{background:linear-gradient(180deg,#ffffff 0%,#e9edf1 34%,#aeb6bf 68%,#dfe4e9 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.english,.english .w{background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,1) 50%,transparent 70%),linear-gradient(180deg,#f4f6f8 0%,#d5dbe1 34%,#9aa3ad 68%,#cdd3d9 100%);background-size:300% 100%,100% 100%;background-position:100% 0,0 0;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .english .w{display:inline-block;white-space:pre}
-.english.boot .w{opacity:0;animation:boot .3s steps(1,end) var(--bd) both}
+.english.boot .w{opacity:0;animation:boot .3s steps(1,end) var(--bd) both,shineE 3.4s ease-in-out var(--sd,1s) infinite}
 @keyframes boot{
   0%{opacity:0}
   8%{opacity:.55;filter:drop-shadow(0 0 5px rgba(150,255,215,.9));transform:translateX(-1px)}
@@ -179,11 +182,11 @@ body{background:var(--ink);color:var(--text);font-family:var(--f-text);-webkit-f
     en.classList.remove('boot');en.textContent=v[4];
   }
   function bootEn(){
-    var t=en.textContent,parts=t.split(/(\s+)/),i,s;
+    var t=en.textContent,parts=t.split(/(\s+)/),i,s,wi=0,tot=Math.max(1,t.trim().split(/\s+/).length);
     en.textContent='';
     for(i=0;i<parts.length;i++){
       s=document.createElement('span');s.className='w';s.textContent=parts[i];
-      if(parts[i].trim())s.style.setProperty('--bd',(Math.random()*.15).toFixed(2)+'s');
+      if(parts[i].trim()){s.style.setProperty('--bd',(Math.random()*.15).toFixed(2)+'s');s.style.setProperty('--sd',(.75+wi/tot*1.1).toFixed(2)+'s');wi++}
       en.appendChild(s);
     }
     en.classList.add('boot');
@@ -227,10 +230,12 @@ body{background:var(--ink);color:var(--text);font-family:var(--f-text);-webkit-f
     var dt=Math.min((t-last)/1000,.05);last=t;
     power+=(target-power)*(1-Math.exp(-dt*(target>power?7:1.0)));
     if(target===0&&power<.012)power=0;
+    var k,al=Math.min(1,power*1.5),i,p,g;
     if(target>0||power>.03){acc+=dt*110*power;while(acc>=1){acc--;spawn()}}
     ctx2.clearRect(0,0,W,H);
     ctx2.globalCompositeOperation='lighter';
-    var k=.2+.8*power,al=Math.min(1,power*1.5),i,p,g;
+
+    k=.2+.8*power;
     for(i=P.length-1;i>=0;i--){
       p=P[i];
       p.y+=p.vy*dt*k;p.x+=p.vx*dt;
