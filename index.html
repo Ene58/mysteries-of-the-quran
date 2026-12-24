@@ -10,16 +10,16 @@
 <meta property="og:title" content="The Mysteries of the Quran - Random Quran Verse Generator">
 <meta property="og:description" content="Press Start, the ayat spin, press Stop. Read your random verse in Arabic with English translation.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://github.io">
-<meta property="og:image" content="https://github.io">
+<meta property="og:url" content="https://ene58.github.io/mysteries-of-the-quran/">
+<meta property="og:image" content="https://ene58.github.io/mysteries-of-the-quran/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://googleapis.com">
-<link rel="preconnect" href="https://gstatic.com" crossorigin>
-<link href="https://googleapis.com" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Audiowide&family=Marcellus&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Layout: fast schwarze Seite, Titel oben, Vers in der Mitte, ein Knopf unten */
@@ -81,6 +81,7 @@ body{background:var(--ink);color:var(--text);font-family:var(--f-text);-webkit-f
 @keyframes gl1{0%{opacity:0}12%{opacity:.54}28%{opacity:.06}44%{opacity:.44}60%{opacity:.05}76%{opacity:.3}100%{opacity:0}}
 @keyframes gl2{0%{opacity:0}12%{opacity:.4}28%{opacity:.06}44%{opacity:.33}60%{opacity:.05}76%{opacity:.23}100%{opacity:0}}
 
+}
 @keyframes fadein{0%{opacity:0}100%{opacity:1}}
 .rule{width:90px;height:1px;margin:34px auto 28px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 .english,.english .w{-webkit-text-stroke:.7px #060807}
@@ -135,3 +136,216 @@ body{background:var(--ink);color:var(--text);font-family:var(--f-text);-webkit-f
 @keyframes drift{
   0%{transform:translate(0,0) scale(1);opacity:.14}
   18%{transform:translate(var(--dx),var(--dy)) scale(1.7);opacity:.85}
+  42%{transform:translate(calc(var(--dx)*-.55),calc(var(--dy)*-.45)) scale(1.45);opacity:.6}
+  66%{transform:translate(calc(var(--dx)*.3),calc(var(--dy)*.25)) scale(1.2);opacity:.42}
+  100%{transform:translate(0,0) scale(1);opacity:.14}
+}
+@keyframes tw{from{opacity:.04}to{opacity:var(--o)}}
+.ctx{margin-top:34px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 16px;font-family:var(--f-display);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase}
+.ctx a{color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(216,180,110,.35);padding-bottom:2px;transition:color .2s,border-color .2s}
+.ctx a:hover{color:var(--gold-hi);border-color:var(--gold-hi)}
+.ctx a:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+.ctx.reveal{animation:fadein .4s ease-out .2s both}
+.go{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var stage=$('stage'),ref=$('ref'),lines=$('lines'),ar=$('arabic'),en=$('english'),rule=$('rule'),msg=$('msg'),go=$('go'),ctx=$('ctx');
+  var data=null,timer=null,running=false,cur=-1,pressing=false,holdT0=0,burstT=[];
+
+  // Gleichmäßige Zufallszahl 0..n-1 aus dem kryptografischen Zufallsgenerator, ohne Modulo-Verzerrung
+  function rnd(n){
+    var lim=Math.floor(4294967296/n)*n, b=new Uint32Array(1);
+    do{crypto.getRandomValues(b)}while(b[0]>=lim);
+    return b[0]%n;
+  }
+
+  // Sehr dezenter Sternenhimmel (nur Optik, hat mit der Auswahl nichts zu tun)
+  (function(){
+    var box=$('stars'),i,s,z;
+    for(i=0;i<64;i++){
+      s=document.createElement('i');z=1+Math.random()*1.1;
+      s.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;--d:'+(3+Math.random()*6)+'s;--dl:-'+(Math.random()*8)+'s;--o:'+(.2+Math.random()*.3)+';--dx:'+((Math.random()-.5)*26)+'px;--dy:'+((Math.random()-.8)*34)+'px;--sd:'+(Math.random()*.6)+'s';
+      box.appendChild(s);
+    }
+  })();
+
+  // ---------- Verse anzeigen ----------
+  function show(i){
+    var v=data[i];cur=i;
+    ref.hidden=false;lines.hidden=false;msg.hidden=true;
+    ref.textContent='';
+    ref.append(v[2]+' \u00B7 ');
+    var b=document.createElement('b');b.textContent=v[0]+':'+v[1];ref.appendChild(b);
+    ar.textContent=v[3];
+    en.classList.remove('boot');en.textContent=v[4];
+  }
+  function bootEn(){
+    var t=en.textContent,parts=t.split(/(\s+)/),i,s,wi=0,tot=Math.max(1,t.trim().split(/\s+/).length);
+    en.textContent='';
+    for(i=0;i<parts.length;i++){
+      s=document.createElement('span');s.className='w';s.textContent=parts[i];
+      if(parts[i].trim()){s.style.setProperty('--bd',(Math.random()*.15).toFixed(2)+'s');s.style.setProperty('--sd',(.75+wi/tot*1.1).toFixed(2)+'s');wi++}
+      en.appendChild(s);
+    }
+    en.classList.add('boot');
+  }
+  function setCtx(i){
+    var v=data[i];
+    var q='Quran '+v[0]+':'+v[1]+' historical context';
+    var e=encodeURIComponent(q);
+    $('ctx-link').href='https://www.google.com/search?q='+e;
+  }
+
+  function tick(){
+    var i,t=0;
+    do{i=rnd(data.length);t++}while(i===cur&&t<5);
+    show(i);
+    timer=setTimeout(tick,55);
+  }
+
+  // ---------- Lichtschweife und Partikel im Hintergrund ----------
+  var fx=$('fx'),ctx2=fx.getContext('2d'),W=0,H=0,P=[],B=[],power=0,target=0,last=0,raf=0,acc=0;
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function resize(){
+    var d=Math.min(window.devicePixelRatio||1,2);
+    W=window.innerWidth;H=window.innerHeight;
+    fx.width=W*d;fx.height=H*d;ctx2.setTransform(d,0,0,d,0,0);
+  }
+  window.addEventListener('resize',resize);resize();
+  function spawn(){
+    var streak=Math.random()<.65,len=streak?50+Math.random()*170:0;
+    P.push({
+      x:Math.random()*W,
+      y:Math.random()<.5?H+len+10:Math.random()*H,
+      vy:-(streak?650+Math.random()*1100:50+Math.random()*130),
+      vx:(Math.random()-.5)*(streak?30:24),
+      len:len,w:streak?.6+Math.random()*1.1:.6+Math.random()*1.4,
+      a:streak?.12+Math.random()*.3:.25+Math.random()*.45,
+      ph:Math.random()*6.28
+    });
+  }
+  function frame(t){
+    var dt=Math.min((t-last)/1000,.05);last=t;
+    power+=(target-power)*(1-Math.exp(-dt*(target>power?7:1.0)));
+    if(target===0&&power<.012)power=0;
+    var k,al=Math.min(1,power*1.5),i,p,g;
+    if(target>0||power>.03){acc+=dt*110*power;while(acc>=1){acc--;spawn()}}
+    ctx2.clearRect(0,0,W,H);
+    ctx2.globalCompositeOperation='lighter';
+
+    k=.2+.8*power;
+    for(i=P.length-1;i>=0;i--){
+      p=P[i];
+      p.y+=p.vy*dt*k;p.x+=p.vx*dt;
+      if(p.y<-p.len-10||power===0){P.splice(i,1);continue}
+      if(p.len){
+        g=ctx2.createLinearGradient(p.x,p.y,p.x,p.y+p.len);
+        g.addColorStop(0,'rgba(255,248,226,'+(p.a*al)+')');
+        g.addColorStop(1,'rgba(255,248,226,0)');
+        ctx2.strokeStyle=g;ctx2.lineWidth=p.w;ctx2.lineCap='round';
+        ctx2.beginPath();ctx2.moveTo(p.x,p.y);ctx2.lineTo(p.x,p.y+p.len);ctx2.stroke();
+      }else{
+        ctx2.fillStyle='rgba(255,244,214,'+(p.a*al*(.65+.35*Math.sin(t/200+p.ph)))+')';
+        ctx2.beginPath();ctx2.arc(p.x,p.y,p.w,0,6.283);ctx2.fill();
+      }
+    }
+    for(i=B.length-1;i>=0;i--){
+      p=B[i];p.life+=dt;
+      if(p.life>=p.max){B.splice(i,1);continue}
+      var u=p.life/p.max,a=p.a*(u<.2?u/.2:(1-u)/.8);
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.993;p.vy*=.993;
+      g=ctx2.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+      g.addColorStop(0,'rgba(255,249,232,'+a+')');g.addColorStop(1,'rgba(255,249,232,0)');
+      ctx2.fillStyle=g;ctx2.beginPath();ctx2.arc(p.x,p.y,p.r,0,6.283);ctx2.fill();
+    }
+    if(P.length||B.length||target>0||power>0)raf=requestAnimationFrame(frame);
+    else{raf=0;ctx2.clearRect(0,0,W,H)}
+  }
+  function burst(n){
+    if(calm)return;
+    var r=ar.getBoundingClientRect(),i,ang,sp,big;
+    for(i=0;i<n&&B.length<220;i++){
+      ang=Math.random()*6.283;sp=11+Math.random()*40;big=Math.random()<.24;
+      B.push({x:r.left+Math.random()*r.width,y:r.top+Math.random()*r.height,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,
+        r:big?12+Math.random()*16:2+Math.random()*5,a:big?.055+Math.random()*.05:.2+Math.random()*.28,life:0,max:2.2+Math.random()*2.2});
+    }
+    if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}
+  }
+  function fxOn(on){
+    if(calm)return;
+    target=on?1:0;
+    if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}
+  }
+
+  // ---------- Start / Stop ----------
+  function start(){
+    burstT.forEach(clearTimeout);burstT=[];
+    $('stars').classList.remove('shake');
+    fxOn(true);
+    running=true;
+    stage.classList.remove('done');stage.classList.add('spinning');
+    ar.classList.remove('reveal');en.classList.remove('reveal');rule.classList.remove('reveal');ctx.classList.remove('reveal');
+    en.hidden=true;rule.hidden=true;ctx.hidden=true;
+    go.classList.add('running');go.textContent='Stop';
+    tick();
+  }
+  function stop(){
+    var st=$('stars');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
+    fxOn(false);
+    running=false;clearTimeout(timer);
+    stage.classList.remove('spinning');stage.classList.add('done');
+    go.classList.remove('running');go.textContent='Start';
+    show(cur);setCtx(cur);if(!calm)bootEn();
+    lines.querySelectorAll('.glow').forEach(function(g){g.textContent=data[cur][3]});
+    burstT=[280,1180,2070].map(function(ms){return setTimeout(function(){burst(26)},ms)});
+    en.hidden=false;rule.hidden=false;ctx.hidden=false;
+    void ar.offsetWidth;
+    ar.classList.add('reveal');en.classList.add('reveal');rule.classList.add('reveal');ctx.classList.add('reveal');
+  }
+  function toggle(){if(!data)return;running?stop():start()}
+
+  // Tippen: Start, nochmal tippen: Stop. Gedrückt halten: läuft, solange man hält, beim Loslassen stoppt es.
+  go.addEventListener('pointerdown',function(e){
+    if(!data||(e.button&&e.button>0))return;
+    try{go.setPointerCapture(e.pointerId)}catch(x){}
+    if(running){pressing=false;stop()}
+    else{pressing=true;holdT0=performance.now();start()}
+  });
+  function release(){
+    if(!pressing)return;
+    pressing=false;
+    if(running&&performance.now()-holdT0>450)stop();
+  }
+  go.addEventListener('pointerup',release);
+  go.addEventListener('pointercancel',release);
+  go.addEventListener('contextmenu',function(e){e.preventDefault()});
+  // Tastatur (Enter oder Leertaste auf dem Knopf): normaler Umschalter
+  go.addEventListener('click',function(e){if(e.detail===0)toggle()});
+  document.addEventListener('keydown',function(e){
+    if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+  });
+
+  fetch('ayat.json').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(d){
+    data=d;go.disabled=false;msg.textContent='';
+  }).catch(function(){
+    msg.textContent='Verses could not be loaded. Please reload the page.';
+  });
+})();
+</script>
+<style>
+/* Verse beim schnellen Wechsel dezenter */
+.arabic,.ref{transition:opacity .25s ease}
+.stage.spinning .arabic{opacity:.26}
+.stage.spinning .ref{opacity:.6}
+
+/* Stop-Knopf: dunkleres, leicht durchsichtiges Gold */
+#go.running{
+  background-image:linear-gradient(120deg,rgba(138,106,48,.78) 0%,rgba(192,154,80,.78) 50%,rgba(138,106,48,.78) 100%);
+  color:#0e0a03;
+  box-shadow:0 0 24px rgba(192,154,80,.18);
+}
+</style>
+</body>
+</html>
