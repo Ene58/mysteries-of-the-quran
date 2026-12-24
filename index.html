@@ -333,19 +333,17 @@ body{background:var(--ink);color:var(--text);font-family:var(--f-text);-webkit-f
     msg.textContent='Verses could not be loaded. Please reload the page.';
   });
 })();
-</script>
-  <style>
+<style>
+/* Verse beim schnellen Wechsel dezenter */
+.arabic,.ref{transition:opacity .25s ease}
 .stage.spinning .arabic{opacity:.26}
 .stage.spinning .ref{opacity:.4}
-.arabic,.ref{transition:opacity .25s ease}
-</style>
-  <style>
+
+/* Stop-Knopf: dunkleres, leicht durchsichtiges Gold */
 #go.running{
-  background-image:
-    linear-gradient(120deg,#8a6a30 0%,#c09a50 50%,#8a6a30 100%),
-    linear-gradient(120deg,#8a6a30 0%,#c09a50 50%,#8a6a30 100%);
+  background-image:linear-gradient(120deg,rgba(138,106,48,.78) 0%,rgba(192,154,80,.78) 50%,rgba(138,106,48,.78) 100%);
   color:#0e0a03;
-  box-shadow:0 0 30px rgba(192,154,80,.22);
+  box-shadow:0 0 24px rgba(192,154,80,.18);
 }
 </style>
 </body>
