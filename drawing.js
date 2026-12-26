@@ -2004,7 +2004,7 @@ const plates={
 function illustrate(v) {
  const ref=v[0]+':'+v[1], score=plates[ref], host=document.getElementById('engraving');
  host.cancelScene?.();host.cancelScene=null;host.replaceChildren();
- if(atelier[ref])return compose(v,host,ref,atelier[ref]);
+ if(atelier[ref]||series[ref])return compose(v,host,ref,atelier[ref]);
  if(!score)return;
  const has=k=>score.includes(k), any=(...k)=>k.some(has);
  let seed=(v[0]*1000+v[1])*7919;
@@ -2591,6 +2591,204 @@ function compose(v,host,id,kind){
    move.push(t=>{for(let j of [0,1])mist(j*w,base+sin(t*.71)*s*47,115*s,j?bronze:leaf,.14)})
   }
  }
+ // Second series. Scores are selected by verse reference, never by a live word search.
+ if(series[id]){
+  const pair=series[id].split(' '),is=(...terms)=>terms.some(t=>pair.includes(t));
+  const flip=r()>.5?1:-1,anchor=flip===1?w*.19:w*.81,H=base+12*s;
+  const cool=is('shade','night','rain','storm','dusk','mist','dim','left','shadow','breeze','sky','shore','shroud','lost');
+  const green=is('shoot','roots','thorn','bud','orchard','meadow','seed','dew');
+  const tint=is('coals')?'#c85b31':green?'#619b80':cool?'#577ba4':'#c08454';
+  const air=is('dawn','light','right','amber','east','hold')?ivory:cool?ice:bronze;
+  const phi=r()*pi*2,pace=.46+.47*r(),vanish=w*(.36+r()*.28),ground=H+s*(r()*20-12)
+  mist(anchor,H,250*s,tint,.27);mist(w-anchor,H+76*s,290*s,cool?'#3e5b90':'#6a8b89',.21)
+  function side(x,y,f,k=1){local(x,y,0,()=>{c.scale(flip,1);f()},s*k)}
+  function stitch(x,y,l,a,z,alpha=.46){line(x,y,x+l*cos(a),y+l*sin(a),z,alpha,.6)}
+  function bez(x,y,a,b,d,e,u,v,z=bronze,alpha=.36,width=.65){
+    c.beginPath();c.moveTo(x,y);c.bezierCurveTo(a,b,d,e,u,v);c.strokeStyle=fade(z,alpha);c.lineWidth=width;c.stroke()
+  }
+  if(is('sky','forty','night','dusk','dawn','east','plain','prayer','path','ridge','pass','hills','dunes'))starfield()
+  if(is('light','right','dawn','east','path','fork','prayer','pass','twin','dusk')){
+    mist(vanish,ground-13*s,s*163,air,.36,.25)
+    mist(vanish,ground-11*s,s*50,air,.58,.13)
+    for(let i=0;i<80;i++){
+      let x=vanish+(r()-.5)*230*s;line(vanish,ground-10*s,x,ground-s*(r()*80+30),air,.012+r()*.035,.8)
+    }
+  }
+  if(is('sky','mist','seven','forty','dusk','night','east')){
+    let layers=is('seven')?7:3;
+    for(let j=0;j<layers;j++){
+      let y=ground+s*(41-j*(is('seven')?17:45));
+      for(let i=0;i<54;i++){
+        let x=r()*w,dy=sin(x/w*4+phi+j*.25)*23*s
+        mist(x,y+dy+s*r()*9,(14+r()*65)*s,j%2?teal:ice,.045,.36)
+      }
+    }
+    if(is('forty'))for(let j=0;j<40;j++){let x=r()*w,y=h*(.12+r()*.19);dot(x,y,1,ivory,.74);mist(x,y,7,bronze,.33)}
+    if(is('crescent'))local(anchor,h*.21,-.51,()=>pen('M10 -22 C-26 -21 -25 28 15 20 C-6 15 -11 -9 10 -22',ivory,.8,.55,'#ffd3928a'))
+  }
+  if(is('ridge','hills','dunes','pass','path','twin','fork','plain','east','shore','town','ruins','soil','track','meadow')){
+    let n=is('hills')?4:3;
+    for(let j=0;j<n;j++)ridge(ground+j*22*s,air,s*(is('twin','pass','ridge')?145:is('meadow','plain')?24:67),['#192635d9','#101c22de','#071017ed','#060b11'][j],is('dunes','plain','meadow','track','east'))
+    if(is('twin','pass'))for(let sign of [-1,1]){
+      for(let i=0;i<92;i++){
+        let d=sign*(.08+i*.0048)*w,edge=vanish+d;
+        bez(vanish+sign*w*.14,ground+7*s,edge,ground-54*s,edge,ground-119*s,vanish+sign*w*.64,ground-50*s,bronze,.12)
+      }
+    }
+    if(is('shore'))for(let j=0;j<150;j++){
+      let x=w*r(),y=ground+(28+110*r())*s
+      line(x,y,x+r()*35*s,y-1,teal,.23*r())
+    }
+  }
+  if(is('path','fork','track')){
+    for(let direction of is('fork')?[-1,1]:[0]){
+      let v=vanish+direction*.22*w;
+      for(let j=0;j<44;j++){
+        let d=(j/43-.5)*s*119;
+        bez(v,ground,v,ground+31*s,w*.5+d*.39,ground+50*s,w*.5+d,h+14,air,j===0||j===43?.69:.05+r()*.08)
+      }
+    }
+    if(is('track'))for(let j=0;j<15;j++){
+      let f=j/15;local(vanish*(1-f)+w*.5*f+(j%2?1:-1)*10*f*s,ground+s*(11+f*f*121),.16,()=>pen('M0 0 Q-6 -4 -1 -10 Q4 -8 0 0',bronze,.5,.5,'#ce976b33'),s*(.22+f))
+    }
+  }
+  if(is('folio')){
+    // Layered paper, binding, blank leaves. No imitation of scripture.
+    let x=is('left')?.21*w:is('right')?.79*w:anchor
+    local(x,H+21*s,(r()-.5)*.24,()=>{
+     for(let sign of [-1,1]){
+      c.save();c.scale(sign,1);
+      for(let j=0;j<19;j++){
+        let u=-14-j*.64,z=-3-j*.9;
+        pen('M0 8 Q31 '+u+' 71 '+z+' L51 '+(z-49)+' Q12 '+(u-54)+' 0 -35 Z',air,.24,.52,'#0b1115cc')
+      }
+      for(let i=0;i<60;i++){
+        let k=r();bez(k*71,-3-sin(k*pi)*10,k*65,-13,k*58,-30,k*51,-43-sin(k*pi)*10,bronze,r()*.12,.42)
+      }
+      c.restore()
+     }
+     bez(0,7,3,23,23,19,17,38,bronze,.72,1.3)
+    },s*.85)
+    move.push(t=>{
+      let p=(t*pace*.32+.09)%1,k=cos(pi*p),u=sin(pi*p)
+      local(x,H+21*s,0,()=>{
+       for(let j=0;j<32;j++){
+        let f=j/31;bez(0,4-44*f,10*k,-5-42*f,34*k,-9-47*f-37*u,(66-15*f)*k,-18-45*f-41*u,air,(.11+.2*u)*(is('torn')&&j%3===0?.12:1))
+       }
+      },s*.83)
+    })
+  }
+  if(is('arch','prayer','gate','door','stone','town','ruins','fallen')){
+    let old=is('ruins','fallen'),count=is('town','ruins')?5:3
+    for(let j=0;j<count;j++){
+      let x=(j+.5)/count*w
+      if(is('stone')&&!is('arch')||is('prayer')&&j===1)continue;
+      let y=ground+s*(57+r()*24);
+      local(x,y,0,()=>{
+        for(let l=0;l<9;l++){
+          let b=42-l*1.38;
+          for(let d of [-1,1]){
+            let z=d*b;
+            if(old&&j%2===0&&d===1)line(z,0,z,-42-l,bronze,.33)
+            else pen('M'+z+' 0 V-62 Q'+z+' -96 0 -'+(127-l*1.6),air,.25,.58)
+          }
+        }
+        for(let i=0;i<150;i++){let q=r()-.5;line(q*89,-r()*8,q*77,-15-r()*5,bronze,.11)}
+      },Math.min(s,w/count/104)*(.68+r()*.31))
+    }
+    if(is('stone','town','ruins'))for(let j=0;j<6;j++){
+      let y=ground+s*(j*11+24),x=-20*r()
+      while(x<w){let u=x+s*(23+26*r());if(!old||r()>.3){line(x,y,u-1,y+1,bronze,.28);line(x,y,x+1,y+10*s,bronze,.31)}x=u}
+    }
+  }
+  if(is('roots','thorn','bud','shoot','branch','orchard','meadow','seed')){
+    let num=is('orchard','meadow')?9:is('bud')?2:1,rose=is('bud')
+    for(let j=0;j<num;j++){
+     let x=j===0?anchor:j===1?w-anchor:r()*w,y=ground+(j<2?21:r()*69)*s;
+     let radius=s*(.57+r()*.41)
+     if(is('roots','orchard','branch','shoot','thorn')){
+      local(x,y,0,()=>{
+       function twig(x,y,len,rot,depth,down){
+        let dir=down?1:-1,X=x+sin(rot)*len,Y=y+dir*cos(rot)*len,k=depth*.58
+        for(let a=-1;a<=1;a++)bez(x+a*k,y,x+3+a*k,y+dir*len*.36,X-2,Y-dir*len*.34,X+a*k*.53,Y,down?bronze:leaf,.31,.52)
+        if(depth>0){
+         twig(X,Y,len*(.64+r()*.21),rot+.18+r()*.61,depth-1,down)
+         twig(X,Y,len*(.59+r()*.24),rot-.16-r()*.59,depth-1,down)
+        }else if(!down){
+         if(is('thorn'))stitch(X,Y,9,rot-1.6,bronze)
+         else leafAt(X,Y,rot,.21+r()*.29,leaf)
+        }
+       }
+       twig(0,0,30,0,5,true);twig(0,0,36,(r()-.5)*.41,5,false)
+      },radius)
+     }
+     if(rose||is('meadow','seed')){
+       let n=rose?3:is('seed')?9:5;
+       for(let f=0;f<n;f++){
+        let X=x+(r()-.5)*s*79,sz=radius*(.54+r()*.49),Z=y+18*s;
+        local(X,Z,0,()=>{
+         bez(0,20,-7,-13,15,-32,0,-69,leaf,.67,1)
+         leafAt(5,-25,.89,.73,leaf);leafAt(2,-40,-.78,.65,leaf)
+         if(rose){
+          for(let i=0;i<13;i++)local(0,-68,(i-6)*.175,()=>{
+            pen('M0 0 Q-15 -13 0 -29 Q12 -10 0 0',i%2?ivory:'#edab9d',.54,.61,'#b85c5b19')
+          },.57+.037*i)
+         }else for(let j=0;j<17;j++){let b=j%2?1:-1;line(1,-49-j,b*(7-j*.25),-62-j,bronze,.64,.87)}
+        },sz)
+       }
+      }
+    }
+  }
+  if(is('cord','thread','woven','shroud','veil','double')){
+   let rope=is('cord'),cut=is('sever','loosen'),width=rope?17:88;
+   for(let j=0;j<102;j++){
+    c.beginPath();let q=j/102;
+    for(let i=0;i<180;i++){
+      let f=i/179,Y=ground+s*(width*q+16*sin(phi+f*7+q*.5)+(rope?7*sin(f*48+q*12):17*cos(f*13+q*4)))
+      if(cut)Y+=s*(f<.5?-1:1)*19*pow(sin(pi*f),3)
+      if(cut&&Math.abs(f-.5)<r()*.044)c.moveTo(f*w,Y);else c.lineTo(f*w,Y)
+    }
+    c.strokeStyle=fade(is('thread')&&q<.5?'#151d22':q>.5?bronze:ice,rope?.127:.089);c.lineWidth=.63;c.stroke()
+   }
+  }
+  if(is('chest'))local(anchor,H,0,()=>{
+    pen('M-54 32 V-26 Q-51 -58 -20 -57 L43 -57 Q54 -55 54 -30 V32 Z',bronze,.65,1,'#0b0a09ef')
+    for(let i=0;i<69;i++)line(-53,i-38,53,i-38,bronze,r()*.3)
+    for(let i of [-44,-41,41,44])line(i,-43,i,32,ivory,.68)
+    line(-54,-11,54,-11,ivory,.82,1.4);mist(0,-11,66,bronze,.62,.16)
+    pen('M-6 -15 H6 V2 Q0 9 -6 2Z',ivory,.74,.9,'#17130e')
+  })
+  if(is('coals')){
+   for(let i=0;i<65;i++){let x=r()*w,y=ground+(17+73*r())*s;mist(x,y,s*19,'#e9652c',.32,.42)}
+   flame(anchor,H+32*s,.89,'#ff7e39')
+  }
+  if(is('storm','fracture')){
+   let x=w*.18,y=H-s*147,strikes=[]
+   for(let i=0;i<28;i++){let X=x+(r()-.4)*s*24,Y=y+s*7;strikes.push([x,y,X,Y]);x=X;y=Y}
+   move.push(t=>{let b=.075+.39*pow(.5+.5*cos(1.7*t),17);for(let a of strikes)line(...a,ice,b,1.07);mist(x,H,116*s,ice,b*.39)})
+  }
+  if(is('gnat'))move.push(t=>{
+    local(anchor+sin(t)*19*s,H+cos(t*1.8)*7*s,-.43,()=>{
+     line(-12,0,11,0,ivory,.7,1.8);line(10,0,26,4,bronze,.64)
+     for(let i=0;i<3;i++){line(i*4,0,i*12-18,8,bronze,.76);line(i*12-18,8,i*17-26,21,bronze,.72)}
+     for(let j=0;j<11;j++)bez(5,0,-22,-9+sin(t*15)*4,-27,-34+j,5,0,ice,.29)
+    })
+  })
+  if(is('feather'))for(let j=0;j<4;j++)local((j+.5)*w/4,ground-s*(37+34*r()),-.27+r()*.58,()=>{
+   for(let d of [-1,1])for(let i=0;i<6;i++)bez(0,0,d*10,-17+i,d*17,-9,d*31,-15-i,ivory,.38)
+  })
+  move.push(t=>{
+   let rain=is('rain','storm'),wind=is('wind','breeze','sever','track'),q=t*pace
+   mist(vanish+sin(q)*s*38,ground+8*s,131*s,air,.09+.045*sin(q),.42)
+   for(let i=0;i<(rain?120:56);i++){
+     let [a,b,d,f]=field[i],x=(a+(wind?.073:.008)*t)%1*w,y=ground+s*(160*((b+100+t*(rain?.54:-.051)*(d+.46))%1)-74)
+     if(rain)line(x,y,x-2*s,y+17*s*d,ice,.27)
+     else if(wind)line(x,y,x+8*s*d,y+s*sin(t+a),bronze,.3)
+     else{dot(x,y,.37+f,air,.21+.2*sin(q+f*10));if(d>.89)mist(x,y,6,air,.18)}
+   }
+  })
+ }
+
  if(!move.length)return;
  c=plane()
  let last=-100,start=performance.now(),frame,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2601,3 +2799,378 @@ function compose(v,host,id,kind){
  }
  host.cancelScene=()=>cancelAnimationFrame(frame);tick(start)
 }
+
+const series={
+ "1:2": "sky mist",
+ "2:107": "sky mist",
+ "2:284": "sky mist",
+ "1:6": "path light",
+ "2:5": "path light",
+ "2:38": "path light",
+ "2:137": "path light",
+ "1:7": "fork light",
+ "2:108": "fork light",
+ "2:148": "fork light",
+ "2:2": "folio light",
+ "2:4": "folio light",
+ "2:41": "folio light",
+ "2:53": "folio light",
+ "2:89": "folio light",
+ "2:99": "folio light",
+ "2:121": "folio light",
+ "2:151": "folio light",
+ "2:176": "folio light",
+ "2:242": "folio light",
+ "2:252": "folio light",
+ "2:285": "folio light",
+ "2:3": "prayer seed",
+ "2:43": "prayer seed",
+ "2:110": "prayer seed",
+ "2:277": "prayer seed",
+ "2:7": "shroud dim",
+ "2:18": "shroud dim",
+ "2:88": "shroud dim",
+ "2:8": "double shadow",
+ "2:9": "double shadow",
+ "2:14": "double shadow",
+ "2:76": "double shadow",
+ "2:204": "double shadow",
+ "2:10": "thorn dim",
+ "2:11": "thorn dim",
+ "2:12": "thorn dim",
+ "2:205": "thorn dim",
+ "2:15": "fork lost",
+ "2:16": "fork lost",
+ "2:175": "fork lost",
+ "2:209": "fork lost",
+ "2:23": "folio shadow",
+ "2:59": "folio shadow",
+ "2:78": "folio shadow",
+ "2:159": "folio shadow",
+ "2:174": "folio shadow",
+ "2:24": "coals stone",
+ "2:39": "coals stone",
+ "2:80": "coals stone",
+ "2:81": "coals stone",
+ "2:26": "gnat dew",
+ "2:27": "cord sever",
+ "2:166": "cord sever",
+ "2:28": "roots shoot",
+ "2:56": "roots shoot",
+ "2:73": "roots shoot",
+ "2:154": "roots shoot",
+ "2:179": "roots shoot",
+ "2:29": "sky seven",
+ "2:30": "soil sky",
+ "2:31": "folio seed",
+ "2:33": "folio seed",
+ "2:129": "folio seed",
+ "2:269": "folio seed",
+ "2:35": "orchard shade",
+ "2:82": "orchard shade",
+ "2:36": "gate fallen",
+ "2:85": "gate fallen",
+ "2:37": "bud rain",
+ "2:52": "bud rain",
+ "2:160": "bud rain",
+ "2:192": "bud rain",
+ "2:40": "cord light",
+ "2:83": "cord light",
+ "2:224": "cord light",
+ "2:42": "veil light",
+ "2:77": "veil light",
+ "2:147": "veil light",
+ "2:257": "veil light",
+ "2:44": "folio double",
+ "2:87": "folio double",
+ "2:113": "folio double",
+ "2:136": "folio double",
+ "2:146": "folio double",
+ "2:213": "folio double",
+ "2:45": "prayer roots",
+ "2:153": "prayer roots",
+ "2:250": "prayer roots",
+ "2:46": "path dusk",
+ "2:156": "path dusk",
+ "2:281": "path dusk",
+ "2:47": "dunes dawn",
+ "2:122": "dunes dawn",
+ "2:131": "dunes dawn",
+ "2:157": "dunes dawn",
+ "2:48": "plain dusk",
+ "2:123": "plain dusk",
+ "2:49": "dunes ruins",
+ "2:134": "dunes ruins",
+ "2:141": "dunes ruins",
+ "2:243": "dunes ruins",
+ "2:51": "ridge forty",
+ "2:63": "ridge dawn",
+ "2:93": "ridge dawn",
+ "2:198": "ridge dawn",
+ "2:55": "storm fracture",
+ "2:62": "meadow dawn",
+ "2:112": "meadow dawn",
+ "2:201": "meadow dawn",
+ "2:67": "meadow track",
+ "2:68": "meadow track",
+ "2:70": "meadow track",
+ "2:71": "meadow track",
+ "2:69": "meadow amber",
+ "2:72": "soil fracture",
+ "2:155": "soil fracture",
+ "2:75": "folio torn",
+ "2:79": "folio torn",
+ "2:101": "folio torn",
+ "2:181": "folio torn",
+ "2:106": "folio breeze",
+ "2:120": "folio breeze",
+ "2:180": "folio breeze",
+ "2:282": "folio breeze",
+ "2:114": "door dim",
+ "2:115": "east light",
+ "2:142": "east light",
+ "2:177": "east light",
+ "2:258": "east light",
+ "2:117": "sky dawn",
+ "2:255": "sky dawn",
+ "2:125": "stone arch",
+ "2:127": "stone arch",
+ "2:126": "town orchard",
+ "2:128": "roots branch",
+ "2:132": "roots branch",
+ "2:133": "roots branch",
+ "2:144": "dunes path",
+ "2:149": "dunes path",
+ "2:150": "dunes path",
+ "2:196": "dunes path",
+ "2:199": "dunes path",
+ "2:239": "dunes path",
+ "2:283": "dunes path",
+ "2:152": "prayer dawn",
+ "2:186": "prayer dawn",
+ "2:200": "prayer dawn",
+ "2:238": "prayer dawn",
+ "2:158": "twin path",
+ "2:168": "orchard seed",
+ "2:172": "orchard seed",
+ "2:267": "orchard seed",
+ "2:183": "night thread",
+ "2:184": "night thread",
+ "2:185": "night folio",
+ "2:189": "night crescent",
+ "2:197": "dunes track",
+ "2:203": "dunes track",
+ "2:218": "dunes track",
+ "2:273": "dunes track",
+ "2:195": "seed light",
+ "2:215": "seed light",
+ "2:245": "seed light",
+ "2:254": "seed light",
+ "2:262": "seed light",
+ "2:270": "seed light",
+ "2:271": "seed night",
+ "2:274": "seed night",
+ "2:263": "bud dew",
+ "2:276": "bud dew",
+ "2:280": "bud dew",
+ "2:210": "sky mist",
+ "2:214": "storm roots",
+ "2:286": "storm roots",
+ "2:227": "cord loosen",
+ "2:229": "cord loosen",
+ "2:231": "cord loosen",
+ "2:233": "woven shade",
+ "2:240": "woven shade",
+ "2:241": "woven shade",
+ "2:248": "chest light",
+ "2:256": "cord hold",
+ "2:259": "ruins shoot",
+ "2:260": "hills feather",
+ "3:51": "path dawn",
+ "4:68": "path dawn",
+ "6:87": "path dawn",
+ "16:121": "path dawn",
+ "19:36": "path dawn",
+ "22:54": "path dawn",
+ "23:73": "path dawn",
+ "36:4": "path dawn",
+ "43:64": "path dawn",
+ "48:20": "path dawn",
+ "3:101": "path cord",
+ "43:43": "path cord",
+ "4:175": "path light",
+ "5:16": "path light",
+ "6:161": "path light",
+ "10:25": "path light",
+ "16:76": "path light",
+ "36:61": "path light",
+ "43:61": "path light",
+ "48:2": "path light",
+ "67:22": "path light",
+ "6:39": "fork shadow",
+ "7:16": "fork shadow",
+ "24:46": "path folio",
+ "37:118": "path folio",
+ "42:52": "path folio",
+ "46:30": "path folio",
+ "6:1": "veil light",
+ "13:16": "veil light",
+ "14:1": "veil light",
+ "14:5": "veil light",
+ "33:43": "veil light",
+ "35:20": "veil light",
+ "57:9": "veil light",
+ "3:120": "roots wind",
+ "3:125": "roots wind",
+ "3:186": "roots wind",
+ "6:34": "roots wind",
+ "7:87": "roots wind",
+ "7:128": "roots wind",
+ "7:137": "roots wind",
+ "8:46": "roots wind",
+ "10:109": "roots wind",
+ "11:49": "roots wind",
+ "11:115": "roots wind",
+ "12:83": "roots wind",
+ "12:90": "roots wind",
+ "14:12": "roots wind",
+ "16:42": "roots wind",
+ "16:96": "roots wind",
+ "16:110": "roots wind",
+ "16:126": "roots wind",
+ "16:127": "roots wind",
+ "28:80": "roots wind",
+ "29:59": "roots wind",
+ "30:60": "roots wind",
+ "38:17": "roots wind",
+ "38:44": "roots wind",
+ "39:10": "roots wind",
+ "40:77": "roots wind",
+ "41:35": "roots wind",
+ "70:5": "roots wind",
+ "7:126": "roots rain",
+ "11:11": "roots rain",
+ "22:35": "roots rain",
+ "23:111": "roots rain",
+ "25:20": "roots rain",
+ "28:54": "roots rain",
+ "32:24": "roots rain",
+ "18:28": "roots dusk",
+ "19:65": "roots dusk",
+ "20:130": "roots dusk",
+ "21:85": "roots dusk",
+ "40:55": "roots dusk",
+ "18:67": "shore roots",
+ "18:68": "shore roots",
+ "18:69": "shore roots",
+ "18:72": "shore roots",
+ "18:75": "shore roots",
+ "18:78": "shore roots",
+ "13:24": "arch dawn",
+ "25:75": "arch dawn",
+ "5:55": "prayer seed",
+ "8:3": "prayer seed",
+ "9:11": "prayer seed",
+ "9:71": "prayer seed",
+ "13:22": "prayer seed",
+ "14:31": "prayer seed",
+ "22:41": "prayer seed",
+ "22:78": "prayer seed",
+ "24:56": "prayer seed",
+ "27:3": "prayer seed",
+ "31:4": "prayer seed",
+ "35:29": "prayer seed",
+ "58:13": "prayer seed",
+ "98:5": "prayer seed",
+ "6:72": "prayer light",
+ "7:170": "prayer light",
+ "9:18": "prayer light",
+ "10:87": "prayer light",
+ "20:14": "prayer light",
+ "30:31": "prayer light",
+ "31:17": "prayer light",
+ "33:33": "prayer light",
+ "11:114": "prayer dusk",
+ "73:20": "prayer dusk",
+ "29:45": "prayer folio",
+ "17:71": "folio right",
+ "69:19": "folio right",
+ "84:7": "folio right",
+ "69:25": "folio left",
+ "3:184": "folio light",
+ "7:157": "folio light",
+ "16:44": "folio light",
+ "21:105": "folio light",
+ "35:25": "folio light",
+ "54:52": "folio light",
+ "54:53": "folio light",
+ "83:9": "folio light",
+ "83:20": "folio light",
+ "85:22": "folio light",
+ "21:104": "sky folio",
+ "3:135": "bud rain",
+ "3:159": "bud rain",
+ "4:17": "bud rain",
+ "4:26": "bud rain",
+ "4:27": "bud rain",
+ "4:64": "bud rain",
+ "4:106": "bud rain",
+ "4:110": "bud rain",
+ "5:39": "bud rain",
+ "5:74": "bud rain",
+ "8:33": "bud rain",
+ "9:27": "bud rain",
+ "9:102": "bud rain",
+ "9:104": "bud rain",
+ "11:3": "bud rain",
+ "11:61": "bud rain",
+ "11:90": "bud rain",
+ "12:97": "bud rain",
+ "12:98": "bud rain",
+ "19:47": "bud rain",
+ "20:122": "bud rain",
+ "24:10": "bud rain",
+ "24:31": "bud rain",
+ "25:71": "bud rain",
+ "27:46": "bud rain",
+ "38:24": "bud rain",
+ "39:54": "bud rain",
+ "41:6": "bud rain",
+ "42:25": "bud rain",
+ "47:19": "bud rain",
+ "3:157": "bud light",
+ "4:96": "bud light",
+ "5:9": "bud light",
+ "8:4": "bud light",
+ "8:74": "bud light",
+ "9:15": "bud light",
+ "22:50": "bud light",
+ "24:26": "bud light",
+ "33:24": "bud light",
+ "33:35": "bud light",
+ "34:4": "bud light",
+ "35:7": "bud light",
+ "36:11": "bud light",
+ "40:3": "bud light",
+ "40:7": "bud light",
+ "41:43": "bud light",
+ "42:5": "bud light",
+ "49:3": "bud light",
+ "9:118": "pass bud",
+ "23:16": "soil shoot",
+ "30:56": "soil shoot",
+ "50:11": "soil shoot",
+ "71:17": "soil shoot",
+ "71:18": "soil shoot",
+ "3:185": "plain mist",
+ "4:87": "plain mist",
+ "17:13": "plain mist",
+ "19:95": "plain mist",
+ "22:17": "plain mist",
+ "31:28": "plain mist",
+ "39:31": "plain mist",
+ "42:45": "plain mist",
+ "45:26": "plain mist",
+ "58:7": "plain mist",
+ "60:3": "plain mist"
+};
