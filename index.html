@@ -341,7 +341,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </style>
 <div class="bg" aria-hidden="true"></div>
 <style>#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}</style>
-<div id="engraving" aria-hidden="true"></div><script src="drawing.js"></script><canvas id="fx" aria-hidden="true"></canvas>
+<div id="engraving" aria-hidden="true"></div><script src="drawing.js?v=atelier1"></script><canvas id="fx" aria-hidden="true"></canvas>
 <div id="stars" aria-hidden="true"></div>
 
 <main class="wrap">
@@ -570,7 +570,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   // ---------- Start / Stop ----------
   function start(){
-    $('engraving').replaceChildren();stage.classList.remove('fullText');window.scrollTo(0,0);
+    $('engraving').cancelScene?.();$('engraving').replaceChildren();stage.classList.remove('fullText');window.scrollTo(0,0);
     if(!pool.length)pool=data.map((_,i)=>i);
 
     burstT.forEach(clearTimeout);burstT=[];
@@ -599,10 +599,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function redraw(){
     if(cur<0||running)return;
     stage.classList.toggle('fullText',stage.getBoundingClientRect().bottom>innerHeight-87);
-    illustrate(data[cur]);
+    if(typeof illustrate==='function')illustrate(data[cur]);
     if(!calm&&$('engraving').animate&&$('engraving').childElementCount)$('engraving').animate([{opacity:0},{opacity:1}],{duration:1700,easing:'ease-out'});
   }
-  let pending;window.addEventListener('resize',()=>{clearTimeout(pending);pending=setTimeout(redraw,220)});
+  let pending,viewWidth=innerWidth;window.addEventListener('resize',()=>{if(innerWidth===viewWidth&&matchMedia('(pointer:coarse)').matches)return;viewWidth=innerWidth;clearTimeout(pending);pending=setTimeout(redraw,220)});
   function toggle(){if(!data)return;running?stop():start()}
 
   // Tippen: Start, nochmal tippen: Stop. Gedrückt halten: läuft, solange man hält, beim Loslassen stoppt es.
