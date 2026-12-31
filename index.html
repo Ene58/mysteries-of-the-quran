@@ -317,13 +317,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 */</style>
 <style>
 #engraving,#engraving canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#engraving{opacity:.35;mask-image:linear-gradient(#0008 0%,#000a 22%,#0002 34%,#0001 58%,#0009 73%,black 86%,#000b 100%);-webkit-mask-image:linear-gradient(#0008 0%,#000a 22%,#0002 34%,#0001 58%,#0009 73%,black 86%,#000b 100%)}
+#engraving{opacity:.35;mask-image:linear-gradient(#0008 0%,#000a 22%,#0006 38%,#0007 51%,#000b 63%,#000e 74%,black 86%,#000c 100%);-webkit-mask-image:linear-gradient(#0008 0%,#000a 22%,#0006 38%,#0007 51%,#000b 63%,#000e 74%,black 86%,#000c 100%)}
 #engraving canvas{transform-origin:50% 100%}
 @keyframes rainfall{from{transform:translate(1%,-6%);opacity:.48}to{transform:translate(-1%,6%);opacity:1}}
 @keyframes reed{from{transform:skewX(-1.1deg)}to{transform:skewX(1.2deg)}}
 @keyframes drift{from{transform:scale(1.04) translateX(-1.6%);opacity:.69}to{transform:scale(1.12) translateX(2%);opacity:1}}
 .stage.fullText~#go{position:absolute;bottom:30px}
 .stage.fullText .english,.stage.fullText .arabic{filter:drop-shadow(0 1px 5px #020403)}
+#wash111{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .42s ease-out}
+@media(prefers-reduced-motion:reduce){#wash111{transition:none}}
 </style></head>
 <body>
 <style>
@@ -341,7 +343,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </style>
 <div class="bg" aria-hidden="true"></div>
 <style>#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}</style>
-<div id="engraving" aria-hidden="true"></div><script src="drawing.js?v=atelier109"></script><canvas id="fx" aria-hidden="true"></canvas>
+<div id="wash111" aria-hidden="true"></div><div id="engraving" aria-hidden="true"></div><script src="drawing.js?v=atelier111"></script><canvas id="fx" aria-hidden="true"></canvas>
 <div id="stars" aria-hidden="true"></div>
 
 <style>
@@ -625,7 +627,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function start(){
     $('engraving').cancelScene?.();$('engraving').replaceChildren();stage.classList.remove('fullText');window.scrollTo(0,0);
     if(!pool.length)pool=data.map((_,i)=>i);
-    selected107=rnd(pool.length);
+    $('wash111').style.opacity=0;selected107=rnd(pool.length);
     $('engraving').getAnimations?.().forEach(a=>a.cancel());
     if(typeof preload107==='function')preload107(data[pool[selected107]]);
 
