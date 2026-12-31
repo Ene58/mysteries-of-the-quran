@@ -341,12 +341,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </style>
 <div class="bg" aria-hidden="true"></div>
 <style>#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}</style>
-<div id="engraving" aria-hidden="true"></div><script src="drawing.js?v=atelier106"></script><canvas id="fx" aria-hidden="true"></canvas>
+<div id="engraving" aria-hidden="true"></div><script src="drawing.js?v=atelier109"></script><canvas id="fx" aria-hidden="true"></canvas>
 <div id="stars" aria-hidden="true"></div>
 
+<style>
+ .langBox{position:relative;display:grid;place-items:center;margin:0 auto;max-width:90%}
+.langBox:before{content:"";position:absolute;inset:9px 5px;border:1px solid #aa91524d;background:#040706;border-radius:20px;pointer-events:none}
+.langBox:after{content:"";position:absolute;right:15px;top:18px;width:5px;height:5px;border:solid var(--gold);border-width:0 1px 1px 0;transform:rotate(45deg);pointer-events:none}
+#language{position:relative;appearance:none;-webkit-appearance:none;font:12px system-ui;color:var(--gold);background:transparent;border:0;height:44px;padding:0 27px 0 15px;cursor:pointer;color-scheme:dark;text-align:center;text-align-last:center}
+#language option{color:#dfc487;background:#040706;font-size:16px}
+#langStatus+.line{margin-top:0}
+#language:focus-visible{outline:2px solid var(--gold)}
+#langStatus{font:13px system-ui;color:#d9bd83;text-align:center}
+.english .w{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.english:lang(ur),.english:lang(bn),.english:lang(zh),#ctx-link:lang(ur),#ctx-link:lang(bn){font:normal 1.12rem/1.95 system-ui;letter-spacing:normal;-webkit-text-stroke:0}
+.english:lang(zh){overflow-wrap:anywhere}
+</style>
 <main class="wrap">
   <h1 class="title">The Mysteries of the Quran</h1>
   <p class="sub">Random Quran Verse Generator</p>
+  <div class="langBox"><select id="language" aria-label="Translation · Sprache · Dil"></select></div>
+  <span id="langStatus" role="status"></span>
   <div class="line" aria-hidden="true"></div>
 
 <style>
@@ -468,9 +483,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     ref.append(v[2]+' \u00B7 ');
     var b=document.createElement('b');b.textContent=v[0]+':'+v[1];ref.appendChild(b);
     ar.textContent=v[3];
-    en.classList.remove('boot');en.textContent=v[4];
+    en.classList.remove('boot');translateVerse(v);
   }
   function bootEn(){
+    if(['ur','bn','zh'].includes(en.lang))return;
     var t=en.textContent,parts=t.split(/(\s+)/),i,s,wi=0,tot=Math.max(1,t.trim().split(/\s+/).length);
     en.textContent='';
     for(i=0;i<parts.length;i++){
@@ -480,13 +496,49 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     en.classList.add('boot');
   }
-  function setCtx(i){
-    var v=data[i];
-    var q='Quran '+v[0]+':'+v[1]+' historical context';
-    var e=encodeURIComponent(q);
-    $('ctx-link').href='https://www.google.com/search?q='+e;
+  const languages={"en": ["English", "Context", "Quran", ""], "tr": ["Türkçe", "Bağlam", "Kuran", "Diyanet Vakfi"], "de": ["Deutsch", "Kontext", "Koran", "A. S. F. Bubenheim And N. Elyas"], "fr": ["Français", "Contexte", "Coran", "Muhammad Hamidullah"], "es": ["Español", "Contexto", "Corán", "Muhammad Isa Garcia"], "id": ["Indonesia", "Konteks", "Al-Qur'an", "Indonesian Ministry of Religious Affairs"], "ur": ["اردو", "سیاق و سباق", "قرآن", "Muhammad Junagarhi"], "bn": ["বাংলা", "প্রেক্ষাপট", "কুরআন", "Muhiuddin Khan"], "pt": ["Português", "Contexto", "Alcorão", "Helmi Nasr"], "ru": ["Русский", "Контекст", "Коран", "Elmir Kuliev"], "zh": ["中文", "上下文", "古兰经", "Muhammad Makin"]};
+  const selector=$('language'),statusEl=$('langStatus'),cache=new Map();
+  let language='en',ticket=0;
+  for(const [code,[name,,,author]] of Object.entries(languages)){
+    const opt=new Option(name,code); opt.lang=code;opt.title=author;selector.add(opt);
   }
-
+  function translateVerse(v){
+    en.lang=language;en.dir=language==='ur'?'rtl':'ltr';
+    en.title=languages[language][3];
+    en.textContent=language==='en'?v[4]:cache.get(language)[v[0]+':'+v[1]];
+  }
+  function setCtx(i){
+    const v=data[i],link=$('ctx-link'),[,label,book]=languages[language];
+    link.textContent=label;link.lang=language;link.dir='auto';
+    const q=book+' '+v[0]+':'+v[1]+' '+label.toLowerCase();
+    link.href='https://www.google.com/search?q='+encodeURIComponent(q)+'&hl='+language;
+  }
+  async function changeLanguage(){
+    const code=selector.value,id=++ticket;
+    statusEl.textContent='';
+    if(!data)return;
+    try{
+      if(code!=='en'&&!cache.has(code)){
+        statusEl.textContent='…';
+        const response=await fetch('ayat-'+code+'.json?v=109');
+        if(!response.ok)throw Error();
+        const {verses}=await response.json();
+        if(!data.every(([a,b])=>typeof verses[a+':'+b]==='string'&&verses[a+':'+b].trim()))throw Error();
+        cache.set(code,verses);
+      }
+      if(id!==ticket)return;
+      language=code;statusEl.textContent='';
+      try{localStorage.setItem('ayat-language',code)}catch{}
+      if(cur>=0&&!running){
+        en.classList.remove('boot');translateVerse(data[cur]);setCtx(cur);redraw();
+      }
+    }catch{
+      if(id!==ticket)return;
+      selector.value=language;statusEl.textContent=languages[code][0]+' ⚠ → '+languages[language][0];
+    }
+  }
+  selector.onchange=changeLanguage;
+  try{const saved=localStorage.getItem('ayat-language');if(Object.hasOwn(languages,saved))selector.value=saved}catch{}
   let pool=[],pick;function tick(){
     var i,t=0;
     pick=rnd(pool.length);i=pool[pick];
@@ -569,9 +621,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
 
   // ---------- Start / Stop ----------
+  let selected107;
   function start(){
     $('engraving').cancelScene?.();$('engraving').replaceChildren();stage.classList.remove('fullText');window.scrollTo(0,0);
     if(!pool.length)pool=data.map((_,i)=>i);
+    selected107=rnd(pool.length);
+    $('engraving').getAnimations?.().forEach(a=>a.cancel());
+    if(typeof preload107==='function')preload107(data[pool[selected107]]);
 
     burstT.forEach(clearTimeout);burstT=[];
     $('stars').classList.remove('shake');
@@ -589,7 +645,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     running=false;clearTimeout(timer);
     stage.classList.remove('spinning');stage.classList.add('done');
     go.classList.remove('running');go.textContent='Start';
-    pool.splice(pick,1);show(cur);setCtx(cur);window.scrollTo(0,0);if(!calm)bootEn();
+    show(pool.splice(selected107,1)[0]);setCtx(cur);window.scrollTo(0,0);if(!calm)bootEn();
     lines.querySelectorAll('.glow').forEach(function(g){g.textContent=data[cur][3]});
     burstT=[280,1180,2070].map(function(ms){return setTimeout(function(){burst(26)},ms)});
     en.hidden=false;rule.hidden=false;ctx.hidden=false;
@@ -601,7 +657,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     stage.classList.toggle('fullText',stage.getBoundingClientRect().bottom>innerHeight-87);
     $('engraving').style.filter=stage.classList.contains('fullText')&&!(data[cur][0]==20&&data[cur][1]==84)?'opacity(.55)':'none';
     if(typeof illustrate==='function')illustrate(data[cur]);
-    if(!calm&&$('engraving').animate&&$('engraving').childElementCount)$('engraving').animate([{opacity:0},{opacity:Number($('engraving').style.opacity||.35)}],{duration:2300,easing:'ease-out'});
+    if(!calm&&$('engraving').animate&&$('engraving').childElementCount)$('engraving').animate([{opacity:.32},{opacity:Number($('engraving').style.opacity||.35)}],{duration:320,easing:'ease-out'});
   }
   let pending,viewWidth=innerWidth;window.addEventListener('resize',()=>{if(innerWidth===viewWidth&&matchMedia('(pointer:coarse)').matches)return;viewWidth=innerWidth;clearTimeout(pending);pending=setTimeout(redraw,220)});
   function toggle(){if(!data)return;running?stop():start()}
@@ -624,11 +680,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   // Tastatur (Enter oder Leertaste auf dem Knopf): normaler Umschalter
   go.addEventListener('click',function(e){if(e.detail===0)toggle()});
   document.addEventListener('keydown',function(e){
-    if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+    if(e.target!==selector&&e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
   });
 
   fetch('ayat.json').then(r=>r.json()).then(function(d){
-    data=d;go.disabled=false;msg.textContent='';
+    data=d;changeLanguage();go.disabled=false;msg.textContent='';
   }).catch(function(){
     msg.textContent='Verses could not be loaded. Please reload the page.';
   });
